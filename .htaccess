@@ -1,6 +1,17 @@
 Options -Indexes
 
+# mod_proxy_fcgi does not forward the Authorization header by default. Pass it
+# through to PHP/FPM. Authentication is Google-only (cookie/session based) and
+# nothing reads the header today, but the pass-through is harmless and keeps
+# this file identical to the live server.
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} ^(.+)$
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
 # index.php and style.css stay public; everything else is server-side only.
 <FilesMatch "^(config\.php|config\.example\.php|sync\.php|README\.md|bootstrap\.php)$">
     Require all denied
 </FilesMatch>
+
+# If the repository is cloned straight into the web root, never serve git metadata.
+RedirectMatch 404 (^|/)\.git(/|$)

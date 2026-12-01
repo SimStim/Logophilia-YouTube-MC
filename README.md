@@ -139,3 +139,8 @@ A webhook can only send, so reading commands requires a bot:
 - `includes/`, `data/`, `config.php` and `sync.php` are denied by `.htaccess`. Moving
   `config.php` and `data/` outside the web root would be even better; adjust paths in
   `config.php` if you do.
+- `.htaccess` passes the `Authorization` header through to PHP because
+  `mod_proxy_fcgi` drops it by default. Google-only authentication does not need it,
+  but the pass-through is harmless and keeps the file identical to the live server.
+- The same `.htaccess` answers 404 for anything under a `.git/` directory, so cloning
+  the repository straight into the web root does not expose git metadata.
