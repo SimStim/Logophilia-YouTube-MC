@@ -1,0 +1,4 @@
+# Server-only files: secrets and runtime data. Never commit these.
+config.php
+data/
+*.log
