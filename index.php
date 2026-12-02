@@ -55,13 +55,18 @@ $authProblem = $canReply && google_access_token($config) === null;
 
 $lastVisit = $_COOKIE['yt_visit'] ?? null;
 $newSinceVisit = 0;
-if ($lastVisit !== '') {
+if (is_string($lastVisit) && $lastVisit !== '') {
     foreach ($comments as $comment) {
         if (strcmp((string) ($comment['published_at'] ?? ''), (string) $lastVisit) > 0) {
             $newSinceVisit++;
         }
     }
 }
+// When comments arrived since the last visit, the landing view shows only those.
+// Any explicit filter opts out, and a simple reload shows everything again
+// (the visit cookie is bumped on every request, so on reload nothing is "new").
+$explicitView = isset($_GET['q']) || isset($_GET['video']) || isset($_GET['state']) || isset($_GET['from']) || isset($_GET['to']);
+$newOnly = $newSinceVisit > 0 && !$explicitView;
 $scriptPath = (string) ($_SERVER['SCRIPT_NAME'] ?? '/youtube/index.php');
 $cookiePath = str_replace('\\', '/', dirname($scriptPath));
 if ($cookiePath === '' || $cookiePath === '.' || $cookiePath === '/') {
@@ -74,7 +79,10 @@ setcookie('yt_visit', gmdate('c'), [
     'samesite' => 'Lax',
 ]);
 
-$filtered = array_values(array_filter($comments, static function (array $c) use ($query, $videoFilter, $state, $from, $to, $videoOptions): bool {
+$filtered = array_values(array_filter($comments, static function (array $c) use ($query, $videoFilter, $state, $from, $to, $videoOptions, $newOnly, $lastVisit): bool {
+    if ($newOnly && strcmp((string) ($c['published_at'] ?? ''), (string) $lastVisit) <= 0) {
+        return false;
+    }
     $title = (string) ($videoOptions[$c['video_id'] ?? '']['title'] ?? '');
     if (
         $query !== ''
@@ -149,7 +157,7 @@ $queryString = static function (int $targetPage) use ($query, $videoFilter, $sta
         <?= count($comments) ?> comments across <?= count($videoOptions) ?> videos
         · last sync: <time datetime="<?= h($lastSync) ?>"><?= h($lastSync) ?></time>
         <?php if ($newSinceVisit > 0): ?>
-            · <strong class="new"><?= $newSinceVisit ?> new since your last visit</strong>
+            · <strong class="new"><?= $newSinceVisit ?> new since your last visit<?= $newOnly ? ' — showing them below' : '' ?></strong>
         <?php endif; ?>
         <?php if ($stale): ?>
             · <strong class="warning">sync may be stale — check cron and the API token</strong>
@@ -187,7 +195,12 @@ $queryString = static function (int $targetPage) use ($query, $videoFilter, $sta
     <a class="reset" href="?">Reset</a>
 </form>
 
-<p class="count"><?= $totalFiltered ?> matching comments — page <?= $page ?> of <?= $pages ?></p>
+<p class="count">
+    <?= $totalFiltered ?> matching comments — page <?= $page ?> of <?= $pages ?>
+    <?php if ($newOnly): ?>
+        · showing the <?= $newSinceVisit ?> new since your last visit — <a href="?state=all">show all</a> (or press F5)
+    <?php endif; ?>
+</p>
 
 <table>
     <thead>

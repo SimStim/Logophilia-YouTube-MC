@@ -87,7 +87,9 @@ At <https://www.logophilia.eu/youtube/>, sign in with Google. Sign out with the 
 - Chronological feed of every comment and reply, with permalinks.
 - Search by text, author or video title; filters by video, date, and state
   (unanswered, answered, liked by you, replies, held/spam).
-- "New since your last visit" counter.
+- "New since your last visit" counter. When comments arrived since the last
+  visit, the landing view shows only those new ones — press F5 (or click any
+  filter) to see the full list again.
 - **Reply** under any top-level comment → type → **Post reply**. Uses
   `comments.insert` (50 quota units; ~200 replies/day within the 10,000-unit quota)
   and immediately refreshes the snapshot. YouTube only supports replying to top-level
