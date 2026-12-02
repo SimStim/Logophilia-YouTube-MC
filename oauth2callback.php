@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/includes/bootstrap.php';
+$config = require __DIR__ . '/includes/bootstrap.php';
 yt_session_start();
 
 function oauth_error_page(string $message): void

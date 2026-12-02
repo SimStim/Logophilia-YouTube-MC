@@ -58,6 +58,16 @@ function yt_notify_new_comments(array $config, array $newIds, JsonStore $store):
         $codes = [];
     }
 
+    // Never announce the owner's own comments; the dashboard hides those too.
+    $ownerChannel = (string) ($store->data['meta']['channel_id'] ?? '');
+    if ($ownerChannel !== '') {
+        $newIds = array_values(array_filter($newIds, static fn (string $id): bool =>
+            ($store->data['comments'][$id]['author_channel_id'] ?? null) !== $ownerChannel));
+        if ($newIds === []) {
+            return null;
+        }
+    }
+
     $lines = [];
     $shown = 0;
     foreach ($newIds as $id) {

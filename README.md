@@ -84,7 +84,9 @@ Log: `data/sync.log`. Snapshot: `data/comments.json`. Refresh token:
 
 At <https://www.logophilia.eu/youtube/>, sign in with Google. Sign out with the link in the header.
 
-- Chronological feed of every comment and reply, with permalinks.
+- Chronological feed of every comment and reply, with permalinks. Comments
+  written by the channel owner are hidden from the list — hover the
+  **answered** flag to read the owner's reply.
 - Search by text, author or video title; filters by video, date, and state
   (unanswered, answered, liked by you, replies, held/spam).
 - "New since your last visit" counter. When comments arrived since the last

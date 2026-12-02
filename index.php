@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/includes/bootstrap.php';
+$config = require __DIR__ . '/includes/bootstrap.php';
 
 require_login($config);
 
@@ -27,6 +27,30 @@ if (!is_file($config['data_file'])) {
 
 $store = new JsonStore($config['data_file']);
 $comments = array_values($store->data['comments']);
+
+// The snapshot's channel id marks "our own" comments, so any channel owner can
+// use the dashboard without hard-coding a handle.
+$channelId = (string) ($store->data['meta']['channel_id'] ?? '');
+$isOwner = static fn (array $c): bool => $channelId !== '' && ($c['author_channel_id'] ?? null) === $channelId;
+
+// The owner's direct replies, keyed by the comment they answer (latest wins),
+// so the "answered" flag can show the reply text.
+$ownerReplies = [];
+foreach ($comments as $comment) {
+    if (!empty($comment['is_top_level']) || !$isOwner($comment)) {
+        continue;
+    }
+    $parentId = (string) ($comment['parent_id'] ?? '');
+    if ($parentId === '') {
+        continue;
+    }
+    if (!isset($ownerReplies[$parentId]) || strcmp((string) $comment['published_at'], (string) $ownerReplies[$parentId]['published_at']) > 0) {
+        $ownerReplies[$parentId] = $comment;
+    }
+}
+
+// Owner comments never appear in the feed or its counts.
+$comments = array_values(array_filter($comments, static fn (array $c): bool => !$isOwner($c)));
 usort($comments, static fn (array $a, array $b): int => strcmp($b['published_at'] ?? '', $a['published_at'] ?? ''));
 
 $query = trim((string) ($_GET['q'] ?? ''));
@@ -231,7 +255,14 @@ $queryString = static function (int $targetPage) use ($query, $videoFilter, $sta
         }
         if (!empty($comment['is_top_level'])) {
             $answered = !empty($comment['owner_replied']);
-            $flags[] = '<span class="' . ($answered ? 'answered' : 'unanswered') . '">'
+            $tooltip = '';
+            if ($answered) {
+                $replyText = trim((string) ($ownerReplies[$commentId]['text'] ?? ''));
+                if ($replyText !== '') {
+                    $tooltip = ' title="' . h(truncate($replyText)) . '"';
+                }
+            }
+            $flags[] = '<span class="' . ($answered ? 'answered' : 'unanswered') . '"' . $tooltip . '>'
                 . ($answered ? 'answered' : 'unanswered') . '</span>';
         }
         ?>

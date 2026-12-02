@@ -131,6 +131,7 @@ td.text { max-width: 40rem; overflow-wrap: anywhere; }
 td.flags { max-width: 12rem; color: var(--muted); font-size: .82rem; }
 td.flags .liked { color: var(--rhodamine); }
 td.flags .answered { color: var(--purple); }
+td.flags .answered[title] { cursor: help; }
 a { color: var(--gold); }
 
 .replycell { min-width: 16rem; max-width: 18rem; }

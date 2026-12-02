@@ -12,7 +12,7 @@ declare(strict_types=1);
  *
  * With no arguments, --full is assumed for backwards compatibility.
  */
-require __DIR__ . '/includes/bootstrap.php';
+$config = require __DIR__ . '/includes/bootstrap.php';
 
 $arguments = array_slice($argv ?? [], 1);
 $mode = in_array('--listen', $arguments, true) ? 'listen' : 'full';
